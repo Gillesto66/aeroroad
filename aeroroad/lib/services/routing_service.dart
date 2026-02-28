@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_keys.dart';
 
@@ -8,8 +9,9 @@ class RoutingService {
   // Nécessite la clé OPEN_ROUTE_SERVICE_API_KEY configurée dans config/api_keys.dart
   // NOTE: Sur web, les requêtes CORS sont bloquées par OpenRouteService.
   // Voir README pour configurer un proxy ou utiliser la version mobile.
-  Future<double?> getRouteDistanceKm(
-      double lat1, double lon1, double lat2, double lon2) async {
+    Future<double?> getRouteDistanceKm(
+      double lat1, double lon1, double lat2, double lon2,
+      {BuildContext? context}) async {
     // Sur web, OpenRouteService ne supporte pas CORS directement
     if (kIsWeb) {
       print(
@@ -44,10 +46,29 @@ class RoutingService {
         }
       } else {
         print('RoutingService: erreur ${resp.statusCode} ${resp.body}');
+        // Cas fréquent : clé API refusée / restreinte
+        if (resp.statusCode == 401 || resp.statusCode == 403) {
+          if (context != null) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(
+                    'Erreur routing: clé API invalide ou restreinte (HTTP ${resp.statusCode}). Vérifiez OPEN_ROUTE_SERVICE_API_KEY.')));
+          }
+        } else {
+          if (context != null) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(
+                    'Erreur routing: HTTP ${resp.statusCode}. Consultez les logs.')));
+          }
+        }
       }
     } catch (e) {
       // Erreur réseau (proxy, pas de connexion, timeout, etc.)
       print('RoutingService: exception lors de la requête ORS -> $e');
+      if (context != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                'Erreur réseau lors du calcul d\'itinéraire: ${e.toString()}')));
+      }
     }
     return null;
   }

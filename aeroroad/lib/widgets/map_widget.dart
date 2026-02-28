@@ -63,9 +63,13 @@ class MapWidgetState extends State<MapWidget> {
         },
       ),
       children: [
+        // Use single OSM host (avoid subdomains) and provide a User-Agent header
+        // to comply with OSM tile usage policy; for heavy usage use a proper
+        // tile provider (MapTiler/Mapbox) or your own tile server.
         TileLayer(
-            urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            subdomains: ['a', 'b', 'c']),
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          tileProvider: NetworkTileProvider(
+            headers: {'User-Agent': 'AeroRoad/1.0 (medenougilles@gmail.com)'})),
         if (widget.userLocation != null)
           MarkerLayer(markers: [
             Marker(

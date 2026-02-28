@@ -64,8 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
         'Calcul: distance orthodromique et routière de ${a!.label} vers ${b!.label}');
     double linear = HaversineService.distanceKm(a!.lat, a!.lng, b!.lat, b!.lng);
     print('Calcul: distance orthodromique = ${linear.toStringAsFixed(2)} km');
-    double? road =
-        await _routing.getRouteDistanceKm(a!.lat, a!.lng, b!.lat, b!.lng);
+    double? road = await _routing.getRouteDistanceKm(a!.lat, a!.lng, b!.lat,
+      b!.lng, context: context);
     if (road != null) {
       print('Calcul: distance routière = ${road.toStringAsFixed(2)} km');
     } else {
@@ -197,6 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
             right: 16,
             bottom: 100,
             child: FloatingActionButton.small(
+              // assign a unique heroTag to avoid duplicate Hero tags
+              heroTag: 'recenter_fab',
               backgroundColor: Colors.white,
               onPressed: () {/* Ta logique de recentrage */},
               child: Icon(Icons.my_location, color: Colors.teal),
@@ -209,6 +211,8 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: (a != null && b != null)
           ? FloatingActionButton.extended(
+            // assign a unique heroTag to avoid duplicate Hero tags
+            heroTag: 'compare_fab',
               backgroundColor: Color(0xFF1A237E),
               onPressed: _onCompute,
               label: Text("COMPARER LES DISTANCES",
